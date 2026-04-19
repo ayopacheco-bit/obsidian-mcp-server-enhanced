@@ -6,6 +6,7 @@
 
 import { z } from "zod";
 import { ObsidianRestApiService } from "../../../services/obsidianRestAPI/index.js";
+import { VaultManager } from "../../../services/vaultManager/index.js";
 import { BaseErrorCode, McpError } from "../../../types-global/errors.js";
 import {
   ErrorHandler,
@@ -58,6 +59,14 @@ export const UpdateTaskInputSchema = z.object({
   // Search options when no line number provided
   searchInSection: z.string().optional(),
   exactMatch: z.boolean().default(true),
+
+  // Multi-vault routing
+  vault: z
+    .string()
+    .optional()
+    .describe(
+      'The ID of the vault to update the task in (e.g., "personal", "work"). If not specified, uses the default vault.',
+    ),
 });
 
 export type UpdateTaskInput = z.infer<typeof UpdateTaskInputSchema>;
@@ -399,10 +408,13 @@ function findTaskLine(
 export async function obsidianUpdateTaskLogic(
   input: UpdateTaskInput,
   context: RequestContext,
-  obsidianService: ObsidianRestApiService
+  vaultManager: VaultManager
 ): Promise<UpdateTaskResponse> {
+  // Resolve per-request service for the target vault (multi-vault routing).
+  const obsidianService = vaultManager.getVaultService(input.vault, context);
+
   const startTime = Date.now();
-  
+
   logger.info("Updating task with Obsidian Tasks plugin format", {
     ...context,
     operation: "updateTask",
