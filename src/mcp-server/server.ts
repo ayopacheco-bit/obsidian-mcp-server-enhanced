@@ -133,7 +133,7 @@ async function createMcpServerInstance(
       );
     }
     
-    await registerObsidianSearchReplaceTool(server, defaultObsidianService, defaultVaultCacheService);
+    await registerObsidianSearchReplaceTool(server, vaultManager);
     await registerObsidianUpdateFileTool(server, defaultObsidianService, defaultVaultCacheService);
     await registerObsidianManageFrontmatterTool(server, defaultObsidianService, defaultVaultCacheService);
     await registerObsidianManageTagsTool(server, defaultObsidianService, defaultVaultCacheService);
