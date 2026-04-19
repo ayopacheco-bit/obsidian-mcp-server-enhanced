@@ -5,6 +5,7 @@ import {
   ObsidianRestApiService,
   VaultCacheService,
 } from "../../../services/obsidianRestAPI/index.js";
+import { VaultManager } from "../../../services/vaultManager/index.js";
 import { BaseErrorCode, McpError } from "../../../types-global/errors.js";
 import {
   logger,
@@ -34,6 +35,12 @@ const ManageTagsInputSchemaBase = z.object({
     .describe(
       "An array of tag names to be processed. The '#' prefix should be omitted (e.g., use 'project/active', not '#project/active').",
     ),
+  vault: z
+    .string()
+    .optional()
+    .describe(
+      'The ID of the vault to operate on (e.g., "personal", "work"). If not specified, uses the default vault.',
+    ),
 });
 
 export const ObsidianManageTagsInputSchemaShape =
@@ -55,9 +62,15 @@ export interface ObsidianManageTagsResponse {
 export const processObsidianManageTags = async (
   params: ObsidianManageTagsInput,
   context: RequestContext,
-  obsidianService: ObsidianRestApiService,
-  vaultCacheService: VaultCacheService | undefined,
+  vaultManager: VaultManager,
 ): Promise<ObsidianManageTagsResponse> => {
+  // Resolve per-request services for the target vault (multi-vault routing).
+  const obsidianService = vaultManager.getVaultService(params.vault, context);
+  const vaultCacheService = vaultManager.getVaultCacheService(
+    params.vault,
+    context,
+  );
+
   logger.debug(`Processing obsidian_manage_tags request`, {
     ...context,
     ...params,
