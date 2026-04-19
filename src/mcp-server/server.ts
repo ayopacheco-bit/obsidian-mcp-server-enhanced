@@ -124,8 +124,8 @@ async function createMcpServerInstance(
     await registerObsidianTasksQueryBuilderTool(server, vaultManager);
     
     // Register tools using compatibility bridge (legacy signatures)
-    if (config.obsidianEnableCache && defaultVaultCacheService) {
-      await registerObsidianGlobalSearchTool(server, defaultObsidianService, defaultVaultCacheService);
+    if (config.obsidianEnableCache) {
+      await registerObsidianGlobalSearchTool(server, vaultManager);
     } else {
       logger.warning(
         "Skipping registration of 'obsidian_global_search' because the Vault Cache Service is disabled.",
