@@ -143,7 +143,7 @@ async function createMcpServerInstance(
     await registerObsidianPeriodicNotesTool(server, vaultManager);
     await registerObsidianBlockReferenceTool(server, vaultManager);
     await registerObsidianGraphAnalysisTool(server, vaultManager);
-    await registerObsidianTemplateSystemTool(server, defaultObsidianService);
+    await registerObsidianTemplateSystemTool(server, vaultManager);
     await registerObsidianSmartLinkingTool(server, defaultObsidianService);
 
     logger.info("Resources and tools registered successfully", context);
