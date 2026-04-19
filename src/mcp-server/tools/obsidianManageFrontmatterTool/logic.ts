@@ -6,6 +6,7 @@ import {
   PatchOptions,
   VaultCacheService,
 } from "../../../services/obsidianRestAPI/index.js";
+import { VaultManager } from "../../../services/vaultManager/index.js";
 import { BaseErrorCode, McpError } from "../../../types-global/errors.js";
 import {
   logger,
@@ -40,6 +41,12 @@ const ManageFrontmatterInputSchemaBase = z.object({
     .optional()
     .describe(
       "The value to assign when using the 'set' operation. Can be a string, number, boolean, array, or a JSON object.",
+    ),
+  vault: z
+    .string()
+    .optional()
+    .describe(
+      'The ID of the vault to operate on (e.g., "personal", "work"). If not specified, uses the default vault.',
     ),
 });
 
@@ -77,9 +84,15 @@ export interface ObsidianManageFrontmatterResponse {
 export const processObsidianManageFrontmatter = async (
   params: ObsidianManageFrontmatterInput,
   context: RequestContext,
-  obsidianService: ObsidianRestApiService,
-  vaultCacheService: VaultCacheService | undefined,
+  vaultManager: VaultManager,
 ): Promise<ObsidianManageFrontmatterResponse> => {
+  // Resolve per-request services for the target vault (multi-vault routing).
+  const obsidianService = vaultManager.getVaultService(params.vault, context);
+  const vaultCacheService = vaultManager.getVaultCacheService(
+    params.vault,
+    context,
+  );
+
   logger.debug(`Processing obsidian_manage_frontmatter request`, {
     ...context,
     operation: params.operation,
