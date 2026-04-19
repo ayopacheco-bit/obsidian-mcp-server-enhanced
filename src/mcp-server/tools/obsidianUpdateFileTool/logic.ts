@@ -4,6 +4,7 @@ import {
   ObsidianRestApiService,
   VaultCacheService,
 } from "../../../services/obsidianRestAPI/index.js";
+import { VaultManager } from "../../../services/vaultManager/index.js";
 import { BaseErrorCode, McpError } from "../../../types-global/errors.js";
 import {
   createFormattedStatWithTokenCount,
@@ -65,6 +66,13 @@ const BaseUpdateSchema = z.object({
     .optional()
     .describe(
       "Identifier for 'filePath' (vault-relative path) or 'periodicNote' (period string). Not used for 'activeFile'.",
+    ),
+  /** The ID of the vault to operate on. If not specified, uses the default vault. */
+  vault: z
+    .string()
+    .optional()
+    .describe(
+      'The ID of the vault to operate on (e.g., "personal", "work"). If not specified, uses the default vault.',
     ),
 });
 
@@ -339,9 +347,15 @@ async function getFinalState(
 export const processObsidianUpdateFile = async (
   params: ObsidianUpdateFileInput, // Use the refined, validated type
   context: RequestContext,
-  obsidianService: ObsidianRestApiService,
-  vaultCacheService: VaultCacheService | undefined,
+  vaultManager: VaultManager,
 ): Promise<ObsidianUpdateFileResponse> => {
+  // Resolve per-request services for the target vault (multi-vault routing).
+  const obsidianService = vaultManager.getVaultService(params.vault, context);
+  const vaultCacheService = vaultManager.getVaultCacheService(
+    params.vault,
+    context,
+  );
+
   logger.debug(`Processing obsidian_update_file request (wholeFile mode)`, {
     ...context,
     targetType: params.targetType,
