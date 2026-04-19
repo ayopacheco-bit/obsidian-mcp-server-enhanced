@@ -140,7 +140,7 @@ async function createMcpServerInstance(
     await registerObsidianDataviewQueryTool(server, vaultManager);
     await registerObsidianCreateTaskTool(server, vaultManager);
     await registerObsidianUpdateTaskTool(server, vaultManager);
-    await registerObsidianPeriodicNotesTool(server, defaultObsidianService);
+    await registerObsidianPeriodicNotesTool(server, vaultManager);
     await registerObsidianBlockReferenceTool(server, defaultObsidianService);
     await registerObsidianGraphAnalysisTool(server, defaultObsidianService);
     await registerObsidianTemplateSystemTool(server, defaultObsidianService);
