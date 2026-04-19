@@ -7,6 +7,7 @@ import { z } from "zod";
 import { RequestContext, requestContextService } from "../../../utils/index.js";
 import { BaseErrorCode, McpError } from "../../../types-global/errors.js";
 import { ObsidianRestApiService } from "../../../services/obsidianRestAPI/index.js";
+import { VaultManager } from "../../../services/vaultManager/index.js";
 
 import { obsidianGraphAnalysisToolDefinition } from "./registration.js";
 import { executeGraphAnalysisOperation, GraphAnalysisOperation } from "./logic.js";
@@ -30,6 +31,12 @@ const GraphAnalysisArgsSchema = z.object({
   includeTagLinks: z.boolean().default(true),
   includeFolderStructure: z.boolean().default(false),
   maxDepth: z.number().min(1).max(10).default(3),
+  vault: z
+    .string()
+    .optional()
+    .describe(
+      'The ID of the vault to analyze (e.g., "personal", "work"). If not specified, uses the default vault.',
+    ),
 });
 
 /**
@@ -37,7 +44,7 @@ const GraphAnalysisArgsSchema = z.object({
  */
 export async function registerObsidianGraphAnalysisTool(
   server: any,
-  obsidianService: ObsidianRestApiService,
+  vaultManager: VaultManager,
 ): Promise<void> {
   const toolName = "obsidian_graph_analysis";
   const toolDescription = obsidianGraphAnalysisToolDefinition.description;
@@ -50,7 +57,10 @@ export async function registerObsidianGraphAnalysisTool(
       const context = requestContextService.createRequestContext({
         operation: toolName,
       });
-      
+
+      // Resolve per-request service for the target vault (multi-vault routing).
+      const obsidianService = vaultManager.getVaultService(params.vault, context);
+
       const operation: GraphAnalysisOperation = {
         operation: params.operation,
         filePath: params.filePath,
