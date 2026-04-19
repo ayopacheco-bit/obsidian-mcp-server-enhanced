@@ -8,6 +8,7 @@ import { z } from "zod";
 import { logger, RequestContext } from "../../../utils/index.js";
 import { ObsidianRestApiService } from "../../../services/obsidianRestAPI/index.js";
 import { ComplexSearchResult } from "../../../services/obsidianRestAPI/types.js";
+import { VaultManager } from "../../../services/vaultManager/index.js";
 
 /**
  * Input validation schema for the Dataview query tool.
@@ -27,6 +28,12 @@ export const DataviewQueryInputSchema = z.object({
       "Query must start with TABLE, LIST, TASK, or CALENDAR (Dataview DQL keywords)"
     ),
   format: z.enum(["table", "list", "raw"]).default("table"),
+  vault: z
+    .string()
+    .optional()
+    .describe(
+      'The ID of the vault to query (e.g., "personal", "work"). If not specified, uses the default vault.',
+    ),
 });
 
 /**
@@ -216,8 +223,11 @@ export async function executeDataviewQuery(
 export async function obsidianDataviewQueryLogic(
   input: DataviewQueryInput,
   context: RequestContext,
-  obsidianService: ObsidianRestApiService,
+  vaultManager: VaultManager,
 ): Promise<DataviewQueryResponse> {
+  // Resolve per-request service for the target vault (multi-vault routing).
+  const obsidianService = vaultManager.getVaultService(input.vault, context);
+
   logger.debug("Processing Dataview query input", {
     ...context,
     operation: "dataviewQuery",
