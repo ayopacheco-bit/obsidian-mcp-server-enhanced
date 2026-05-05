@@ -171,3 +171,10 @@ docs/api/
 
 logs/*.pid
 test-*.js
+
+# Claude Code local settings
+.claude/
+
+# Local dist backups (kept out of repo, useful for rollback only)
+dist.bak.*/
+
