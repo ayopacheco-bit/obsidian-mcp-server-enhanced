@@ -85,6 +85,11 @@ Uses content analysis, keyword matching, and semantic relationships to make inte
         default: true,
         description: "Whether to include tag-based suggestions",
       },
+      vault: {
+        type: "string",
+        description:
+          'The ID of the vault to operate on (e.g., "personal", "work"). If not specified, uses the default vault.',
+      },
     },
     required: ["operation"],
     additionalProperties: false,

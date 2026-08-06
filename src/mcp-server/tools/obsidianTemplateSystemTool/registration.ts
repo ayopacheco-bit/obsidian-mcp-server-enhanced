@@ -73,6 +73,11 @@ Supports both simple text replacement and advanced templating with variables.`,
         default: false,
         description: "Whether to overwrite existing files when creating from template",
       },
+      vault: {
+        type: "string",
+        description:
+          'The ID of the vault to operate on (e.g., "personal", "work"). If not specified, uses the default vault.',
+      },
     },
     required: ["operation"],
     additionalProperties: false,

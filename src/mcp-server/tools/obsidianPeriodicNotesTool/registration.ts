@@ -56,6 +56,11 @@ Perfect for daily journaling, weekly reviews, monthly planning, and temporal org
         default: false,
         description: "Whether to create the note if it doesn't exist (for append operations)",
       },
+      vault: {
+        type: "string",
+        description:
+          'The ID of the vault to operate on (e.g., "personal", "work"). If not specified, uses the default vault.',
+      },
     },
     required: ["operation"],
     additionalProperties: false,

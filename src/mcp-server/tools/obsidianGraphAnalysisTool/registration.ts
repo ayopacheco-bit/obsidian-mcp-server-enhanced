@@ -70,6 +70,11 @@ Helps identify knowledge gaps, content clusters, and navigation patterns.`,
         default: 3,
         description: "Maximum depth for connection path tracing",
       },
+      vault: {
+        type: "string",
+        description:
+          'The ID of the vault to operate on (e.g., "personal", "work"). If not specified, uses the default vault.',
+      },
     },
     required: ["operation"],
     additionalProperties: false,

@@ -67,6 +67,11 @@ Supports both heading navigation (## Heading Name) and block reference operation
         default: false,
         description: "Whether to include content from subheadings when getting content",
       },
+      vault: {
+        type: "string",
+        description:
+          'The ID of the vault to operate on (e.g., "personal", "work"). If not specified, uses the default vault.',
+      },
     },
     required: ["operation", "filePath"],
     additionalProperties: false,
