@@ -6,7 +6,6 @@ import { z } from "zod";
 
 import { RequestContext, requestContextService } from "../../../utils/index.js";
 import { BaseErrorCode, McpError } from "../../../types-global/errors.js";
-import { ObsidianRestApiService } from "../../../services/obsidianRestAPI/index.js";
 import { VaultManager } from "../../../services/vaultManager/index.js";
 
 import { obsidianBlockReferenceToolDefinition } from "./registration.js";

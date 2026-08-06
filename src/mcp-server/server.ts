@@ -20,10 +20,6 @@ import http from "http";
 import { config, environment } from "../config/index.js";
 // Import core utilities: ErrorHandler, logger, requestContextService.
 import { ErrorHandler, logger, requestContextService } from "../utils/index.js";
-// Import the Obsidian service
-import { ObsidianRestApiService } from "../services/obsidianRestAPI/index.js";
-// Import the Vault Cache service
-import { VaultCacheService } from "../services/obsidianRestAPI/vaultCache/index.js";
 // Import the Vault Manager service
 import { VaultManager } from "../services/vaultManager/index.js";
 // Import registration functions for specific resources and tools.
@@ -112,18 +108,13 @@ async function createMcpServerInstance(
       context,
     );
     
-    // Get default services for compatibility with tools not yet updated
-    const defaultObsidianService = vaultManager.getVaultService();
-    const defaultVaultCacheService = vaultManager.getVaultCacheService();
-    
-    // Register tools that have been updated to use VaultManager
+    // Register tools (all route vaults per request via VaultManager)
     await registerObsidianReadFileTool(server, vaultManager);
     await registerObsidianListFilesTool(server, vaultManager);
     await registerObsidianDeleteFileTool(server, vaultManager);
     await registerObsidianTaskQueryTool(server, vaultManager);
     await registerObsidianTasksQueryBuilderTool(server, vaultManager);
     
-    // Register tools using compatibility bridge (legacy signatures)
     if (config.obsidianEnableCache) {
       await registerObsidianGlobalSearchTool(server, vaultManager);
     } else {
